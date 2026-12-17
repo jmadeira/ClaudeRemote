@@ -1,0 +1,104 @@
+{
+  "politica": "p-001",
+  "base": "Arquitetura_Jarvis_Multiagente_v6",
+  "versao_do_motor": "leve",
+  "decidido_em": "2026-12-17",
+  "decidido_por": "Joao (anexacao ao Jarvis pedida por ele a 2026-12-17; comandos de teste tirados da documentacao do projeto)",
+  "familias": {
+    "anthropic": "Claude (Fable, Opus, Sonnet)"
+  },
+  "roles": {
+    "advisor":            {"modelo": "fable",  "familia": "anthropic", "como": "Agent com model fable; a ferramenta advisor nao deixa escolher nem ver o modelo"},
+    "organizer":          {"modelo": "opus", "esforco": "medium", "familia": "anthropic", "como": "um unico Organizer ativo, em estafeta, lancado pelo Advisor em segundo plano; Opus em esforco medium; ver a forma de funcionamento"},
+    "organizer_auxiliar": {"modelo": "sonnet", "familia": "anthropic", "como": "Briefs de Escalamento e classificacao de anomalias"},
+    "senior_tester":      {"modelo": "opus", "esforco": "low", "familia": "anthropic", "como": "escreve os testes de aceitacao antes do codigo; Opus em esforco low para nao coincidir com o modelo do Programmer (Sonnet)"},
+    "senior_programmer":  {"modelo": "sonnet", "familia": "anthropic", "como": "escreve o codigo; Sonnet para nao coincidir com o modelo do Tester nem dos revisores"},
+    "senior_architect":   {"modelo": "opus", "esforco": "low", "familia": "anthropic", "como": "Conselheiro: parecer no plano (chamado pelo Advisor) e revisao do codigo na Volta 1 (chamado pelo Organizer, invocacao nova); Opus em esforco low para nao coincidir com o modelo do Programmer (Sonnet)"},
+    "senior_cyber_security": {"modelo": "opus", "esforco": "low", "familia": "anthropic", "como": "Conselheiro: parecer no plano (chamado pelo Advisor) e revisao do codigo na Volta 2 (chamado pelo Organizer, invocacao nova); Opus em esforco low para nao coincidir com o modelo do Programmer (Sonnet)"},
+    "senior_ui_ux_designer":    {"modelo": "opus", "esforco": "low", "familia": "anthropic", "como": "Conselheiro: parecer no plano (fluxo, estados de cada ecra, textos; chamado pelo Advisor) e revisao da interface na Volta D (chamado pelo Organizer, invocacao nova; capturas de ecra nas interfaces web, codigo e textos onde nao houver capturas automaticas); Opus em esforco low para nao coincidir com o modelo do Programmer (Sonnet)"},
+    "tester_volta_3":     {"modelo": "fable",  "familia": "anthropic", "como": "corre os E2E da Volta 3"},
+    "senior_reviewer":    {"modelo": "fable",  "familia": "anthropic", "como": "revisao final da Volta 3"}
+  },
+  "excecoes": [],
+  "regras_de_independencia": {
+    "decidido_por": "Joao; substitui os invariantes de familia da v6 neste Jarvis",
+    "regra": "os papeis podem ser da mesma familia; o que nao pode ser igual e o modelo nem o contexto",
+    "invariante_de_revisao": "as Voltas 1, 2, D e 3 nunca correm no mesmo modelo que escreveu codigo na tarefa, nem no mesmo contexto (cada revisor e uma invocacao nova, que nao ve a conversa de quem escreveu nem o parecer que deu na fase de plano)",
+    "invariante_de_testes": "o codigo e os testes da tarefa nunca sao escritos pelo mesmo modelo nem no mesmo contexto",
+    "o_que_conta_como_violacao": "uma invocacao (contada uma vez, pelo invocacao_id) que quebre um dos dois invariantes; a familia deixa de contar"
+  },
+  "regras_de_familia_v6_sem_efeito": {
+    "invariante_de_revisao": "as Voltas 1, 2 e 3 nunca correm numa familia que escreveu codigo na tarefa",
+    "invariante_de_testes": "o codigo e os testes da tarefa nunca sao escritos pela mesma familia",
+    "preferencia_de_revisao": "nao existe com duas familias (v6, seccao 8.1)",
+    "sem_quota": "a etapa espera; os invariantes nao tem excecoes"
+  },
+  "parametros": {
+    "retrabalho_max_por_volta": 2,
+    "max_rebase_retries": 2,
+    "implementacoes_max_por_tarefa": 6,
+    "consultas_advisor_por_tarefa": 1,
+    "orcamento_invocacao": {"tokens": 180000, "chamadas_de_ferramenta": 35, "segundos": 1200},
+    "orcamento_tarefa": {"tokens": 900000, "eur": 5.00, "segundos": 7200},
+    "teto_trabalho_humano_pendente": 5,
+    "amostra_auditoria_humana": 0.20,
+    "espera_max_quota_minutos": 60,
+    "limiar_quota_preventiva": 0.10,
+    "alvo_volta_0a_segundos": 60,
+    "mutation_score_minimo": 70,
+    "mutation_banda_cinzenta": [60, 69],
+    "fast_track": {"estado": "sombra", "linhas": 40, "ficheiros": 3, "tarefas_para_ativar": 60}
+  },
+  "cadeia_de_comunicacao": {
+    "regra": "o Joao fala so com o Advisor; o Advisor fala com o Joao e com o Organizer; o Organizer fala com o Advisor e com os restantes papeis na execucao; os restantes respondem so a quem os chamou",
+    "excecao": "na fase de plano, e so nela, o Advisor pede parecer diretamente aos Conselheiros (senior_cyber_security, senior_architect, senior_ui_ux_designer) e regista o inicio e o fim de cada um com a etapa parecer"
+  },
+  "conselho": {
+    "lider": "advisor",
+    "conselheiros": ["senior_cyber_security", "senior_architect", "senior_ui_ux_designer"],
+    "parecer": "uma invocacao por Conselheiro e por plano, em paralelo; cada um responde tarefa a tarefa, em todas as tarefas",
+    "nao_aplicavel": "NA: <razao numa linha>; um NA sem razao nao e aceite; com NA, a volta de revisao desse Conselheiro nao corre",
+    "tarefa_compilada": ["pareceres (incluindo NA)", "criterios de aceitacao", "contrato (nomes, caminhos, respostas, mensagens)", "dependencias", "ambito de escrita", "risco"],
+    "artefactos": "jarvis/artefactos/<plan_id>/parecer/"
+  },
+  "ciclo_da_tarefa": [
+    {"passo": 1, "etapa": "testes_aceitacao", "quem": "senior_tester", "o_que": "testes de aceitacao a partir dos criterios, antes do codigo; selados (contract_hash)"},
+    {"passo": 2, "etapa": "implementacao", "quem": "senior_programmer", "o_que": "implementa ate os testes passarem, sem os alterar; varios Programmers so em tarefas diferentes ou ficheiros separados"},
+    {"passo": 3, "etapa": ["volta_0a", "volta_0b"], "quem": "organizer", "o_que": "testes por comando; nenhuma revisao por modelo antes de 0A e 0B verdes"},
+    {"passo": 4, "etapa": ["volta_1", "volta_2", "volta_designer"], "quem": ["senior_architect", "senior_cyber_security", "senior_ui_ux_designer"], "o_que": "revisao do codigo em paralelo, so pelos Conselheiros sem NA, cada um numa invocacao nova"},
+    {"passo": 5, "etapa": "volta_3", "quem": "tester_volta_3", "o_que": "E2E, uma suite de cada vez por stack"},
+    {"passo": 6, "etapa": "volta_3", "quem": "senior_reviewer", "o_que": "revisao final, so com o E2E verde; verde -> aprovada"},
+    {"passo": 7, "etapa": "integracao", "quem": "organizer", "o_que": "fila, mais antiga primeiro: rebase, 0A completa, 0B das partes afetadas, fumo E2E; risco alto exige aprovacao do Joao antes do main; verde -> integrada"}
+  ],
+  "encaminhamento": {
+    "R1_conselheiro": "pergunta: para corrigir, muda o codigo ou a tarefa? codigo -> senior_programmer; tarefa (pedido errado ou contra o parecer do plano) -> advisor; duvida -> codigo; 2 falhas do Programmer no mesmo problema -> advisor; por problema: vai_para, onde (ficheiro:linha ou ecra), problema, correcao",
+    "R2_e2e": "por ordem, para na primeira: ambiente -> organizer corrige e repete a suite, sem contar ronda; especificacao -> advisor; codigo -> senior_programmer com teste, esperado e obtido, 2 rondas e depois advisor; duvida entre especificacao e codigo -> codigo; relatorio: classificacao, suite e teste, esperado, obtido, evidencia, porque nao e das categorias anteriores",
+    "R3_reviewer": "primeiro: bloqueia a entrada no main? bloqueia se der resultado errado, perder ou expor dados, abrir falha de seguranca ou falhar um criterio -> aplica R1; nao bloqueia -> aprova e regista nota para tarefa futura, que vai para o advisor"
+  },
+  "repeticao_depois_de_correcao": {
+    "codigo": "repetem-se volta_0a e volta_0b e depois a etapa que reprovou: no passo 4 so os Conselheiros que reprovaram; no passo 5 o E2E; no passo 6 o E2E e o Reviewer",
+    "tarefa": "a tarefa volta ao passo 1 (o Tester atualiza os testes) e faz o caminho todo",
+    "ambiente": "repete-se so a suite"
+  },
+  "consulta_ao_advisor": "depois da fase de plano, cada ida ao Advisor conta como a consulta da tarefa (consultas_advisor_por_tarefa); uma segunda necessidade na mesma tarefa vai ao Joao como decisao_humana",
+  "niveis_de_risco": ["baixo", "medio", "alto"],
+  "estados_da_tarefa": ["planeada", "pronta", "em_curso", "a_aguardar_quota", "a_aguardar_humano", "aprovada", "integrada", "revertida", "substituida", "parada"],
+  "etapas": ["parecer", "testes_aceitacao", "implementacao", "volta_0a", "volta_0b", "volta_1", "volta_2", "volta_designer", "volta_3", "integracao"],
+  "caminhos": {
+    "imutaveis": ["jarvis/politica/", "documentation/jarvis/", ".github/", ".env"],
+    "nota": "lista de pastas que nenhum papel altera sem decisao humana; sugestao de partida: [\"jarvis/politica/\", \"documentation/jarvis/\", \".github/\"] mais os caminhos sensiveis, partilhados e ligados a fluxos E2E do projeto (decisao 5 da v6, seccao 14)"
+  },
+  "voltas_0a_0b": {
+    "volta_0a": "node --test <ficheiros afetados em test/>",
+    "volta_0b": "npm test",
+    "nota": "comandos de teste do projeto, os mesmos da tabela da seccao 3 de forma-de-funcionamento.md"
+  },
+  "eventos": {
+    "ficheiro": "jarvis/eventos/eventos.jsonl",
+    "so_insercoes": true,
+    "campos": ["ts", "plan_id", "task_id", "evento", "estado", "etapa", "role", "modelo", "familia", "perfil", "risco", "politica", "tentativa_total", "retrabalho_n", "volta", "resultado", "tokens_entrada", "tokens_cache", "tokens_saida", "custo_eur", "duracao_s", "contract_hash", "violacao_familia", "same_family_fallback", "minutos_humanos", "notas", "invocacao_id", "pai", "a_fazer", "titulo", "deps", "pedido_id", "classificacao", "vai_para"],
+    "tipos_de_evento": ["transicao", "invocacao", "volta", "decisao_humana", "quota", "reversao", "auditoria", "paragem_global", "invocacao_inicio", "plano_tarefa"]
+  },
+  "dashboard": {"colunas": {"por_fazer": ["planeada", "pronta"], "em_curso": ["em_curso", "a_aguardar_quota", "a_aguardar_humano"], "feitas": ["aprovada", "integrada"], "fora": ["revertida", "substituida", "parada"]}},
+  "paragem_global": "jarvis/PARAR (ficheiro); com ele presente nao arranca nenhuma invocacao nova"
+}
