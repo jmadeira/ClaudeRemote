@@ -1,6 +1,6 @@
 # Jarvis neste projeto: forma de funcionamento
 
-Base: `Arquitetura_Jarvis_Multiagente_v6.md` (no Jarvis central, em `C:\PROJECTS\JARVIS\documentation\`, com o `.pdf` e o `.drawio`). Onde a v6 contrariar este ficheiro, vale este ficheiro; as diferenças estão na secção 2.1.
+Base: `Arquitetura_Jarvis_Multiagente_v6.md` (no Jarvis central, em `D:\PROJECTS\JARVIS\documentation\`, com o `.pdf` e o `.drawio`). Onde a v6 contrariar este ficheiro, vale este ficheiro; as diferenças estão na secção 2.1.
 
 **Regra de manutenção:** a forma de funcionamento muda só aqui, em `documentation/jarvis/`. O que é máquina-legível está em `politica-p-001.json`, e o dashboard e os despachos leem-no de lá. Nada fica fixo no código de `jarvis/` nem em `.claude/agents`. Uma mudança de política é uma versão nova (`p-002`), nunca uma edição silenciosa da `p-001`.
 
